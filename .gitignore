@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Data and research results
+data/raw/
+data/processed/
+outputs/
+models/checkpoints/
+*.parquet
+*.pt
+*.pth
+*.safetensors
+
+# System / editor
+.DS_Store
+.env
+.env.*
+!.env.example
+.vscode/*.log
+.idea/

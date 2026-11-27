@@ -4,7 +4,7 @@
 
 Une application simple pour les chercheurs, ingénieurs, étudiants et techniciens : **importer des données CSV ou Excel, les analyser localement et consulter les résultats sous forme de graphiques ou de tableaux**. Les modèles d'intelligence artificielle Hugging Face seront intégrés progressivement, sans imposer à l'utilisateur de choisir un modèle.
 
-> **État actuel : v0.1 (socle pédagogique).** L'import, la saisie, la visualisation et un diagnostic statistique IQR sont préparés. **Les quatre modèles IA ne sont pas encore branchés.** Aucun résultat de modèle n'est inventé. Il ne s'agit pas d'un outil validé pour des conclusions scientifiques ou des décisions industrielles.
+> **État actuel : préparation de l'émission 02 (interface v0.2).** L'import CSV et Excel multiples, la saisie directe, la visualisation interactive et le diagnostic statistique IQR sont opérationnels. **Les quatre modèles IA ne sont pas encore branchés.** Aucun résultat de modèle n'est inventé. Il ne s'agit pas d'un outil validé pour des conclusions scientifiques ou des décisions industrielles.
 
 ## L'application que nous voulons construire
 
@@ -26,7 +26,7 @@ Une application simple pour les chercheurs, ingénieurs, étudiants et technicie
 6. Lancer : `streamlit run app.py` (ouvrir http://127.0.0.1:8501)
 7. Tester : `pytest -q`
 
-> Premier démarrage : sélectionner **Exemple IndPenSim fictif** pour afficher des courbes sans télécharger la base complète. Cet exemple **est synthétique**, il ne provient pas du jeu de données IndPenSim officiel.
+> Premier démarrage : sélectionner **Exemple** pour afficher les deux lots de fermentation entièrement synthétiques, sans télécharger la base complète. Ces données **ne proviennent pas du jeu officiel IndPenSim**. Pour une démonstration d'import réel de fichiers, utiliser les deux exemples CSV et Excel présents dans `data/examples/`.
 
 ## Les quatre modèles retenus
 
@@ -88,7 +88,7 @@ Le jeu de données complet est volumineux (environ 1,2 Go pour la compilation). 
 | 09 | Présenter les résultats, les limites, les faux positifs et l'export |
 | 10 | Tester les performances CPU et publier une version reproductible |
 
-La progression et les critères d'acceptation figurent dans [docs/ROADMAP.md](docs/ROADMAP.md).
+La progression et les critères d'acceptation figurent dans [docs/ROADMAP.md](docs/ROADMAP.md). Pour l'émission de lundi 30 novembre 2026, suivre le [conducteur détaillé de l'interface et de l'import](docs/EMISSION_02_INTERFACE.md).
 
 ## Confidentialité et limites
 

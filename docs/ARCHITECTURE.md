@@ -2,7 +2,7 @@
 
 ## Objectif
 
-Une application d'analyse locale pour **un chercheur**, pas un banc de comparaison de modèles. Une seule surface principale avec trois moyens de saisir des données : fichiers CSV, XLSX multiples et tableau éditable. Graphique, tableau et synthèse sont des onglets de sortie.
+Une application d'analyse locale pour **un chercheur**, pas un banc de comparaison de modèles. Une seule surface principale en trois étapes visibles : **Données → Analyse → Résultats**. Saisie via fichiers CSV, XLSX multiples ou tableau éditable ; graphique, tableau et synthèse sont les trois onglets de sortie. L'interface métier ne montre pas de comparaison de modèles.
 
 ## Couches
 

@@ -4,7 +4,7 @@
 
 Une application simple pour les chercheurs, ingénieurs, étudiants et techniciens : **importer des données CSV ou Excel, les analyser localement et consulter les résultats sous forme de graphiques ou de tableaux**. Les modèles d'intelligence artificielle Hugging Face seront intégrés progressivement, sans imposer à l'utilisateur de choisir un modèle.
 
-> **État actuel : préparation de l'émission 02 (interface v0.2).** L'import CSV et Excel multiples, la saisie directe, la visualisation interactive et le diagnostic statistique IQR sont opérationnels. **Les quatre modèles IA ne sont pas encore branchés.** Aucun résultat de modèle n'est inventé. Il ne s'agit pas d'un outil validé pour des conclusions scientifiques ou des décisions industrielles.
+> **État actuel : préparation de l'émission 02 (interface vierge).** Au démarrage, l'application n'affiche aucun fichier, aucune mesure et aucun résultat. L'import CSV/Excel et la saisie manuelle sont disponibles. Le **premier connecteur Time-RCD** et son contrôle d'installation ont été préparés, mais **aucune inférence ni aucun téléchargement de poids n'est déclenché dans l'application**. Les trois autres modèles seront intégrés progressivement. Ce prototype n'est pas validé pour des décisions scientifiques ou industrielles.
 
 ## L'application que nous voulons construire
 
@@ -26,7 +26,9 @@ Une application simple pour les chercheurs, ingénieurs, étudiants et technicie
 6. Lancer : `streamlit run app.py` (ouvrir http://127.0.0.1:8501)
 7. Tester : `pytest -q`
 
-> Premier démarrage : sélectionner **Exemple** pour afficher les deux lots de fermentation entièrement synthétiques, sans télécharger la base complète. Ces données **ne proviennent pas du jeu officiel IndPenSim**. Pour une démonstration d'import réel de fichiers, utiliser les deux exemples CSV et Excel présents dans `data/examples/`.
+**Premier modèle (installation optionnelle, sans poids ni inférence)** : `uv pip install -e ".[time-rcd]"` puis `python scripts/check_time_rcd.py`. Ce script vérifie seulement l'import de l'API officielle. Suivre [le guide Time-RCD](docs/INTEGRATION_TIME_RCD.md).
+
+> Premier démarrage : **l'interface est entièrement vide**. Aucun fichier ni modèle n'est chargé automatiquement. Les jeux fictifs de `data/examples/` sont réservés aux essais ultérieurs et ne proviennent pas des données officielles IndPenSim.
 
 ## Les quatre modèles retenus
 
@@ -62,13 +64,15 @@ Le jeu de données complet est volumineux (environ 1,2 Go pour la compilation). 
 │   ├── data_io.py           # CSV / Excel / fichiers multiples
 │   ├── analysis.py          # Diagnostic statistique de référence
 │   ├── plots.py             # Courbes interactives
-│   ├── demo.py              # Exemple synthétique, non officiel
-│   └── models.py            # Références aux 4 futurs modèles
+│   ├── demo.py              # Exemple synthétique, non chargé au démarrage
+│   ├── integrations/
+│   │   └── time_rcd.py      # Premier connecteur, sans inférence automatique
+│   └── models.py            # Références aux 4 modèles retenus
 ├── tests/                   # Vérifications automatiques
 ├── data/examples/           # Mini-jeux de données fictifs
 ├── assets/                  # Maquette de référence
 ├── docs/                    # Programme et décisions techniques
-├── scripts/                 # Vérifications
+├── scripts/                 # Vérifications, dont check_time_rcd.py
 ├── .streamlit/              # Configuration locale
 └── .vscode/                 # Réglages compatibles avec Cursor
 ```
@@ -78,9 +82,9 @@ Le jeu de données complet est volumineux (environ 1,2 Go pour la compilation). 
 | Émission | Résultat attendu |
 |---|---|
 | 01 | Présenter le projet, la maquette, les modèles et préparer Cursor/GitHub |
-| 02 | Importer un ou plusieurs CSV/Excel et saisir des mesures |
-| 03 | Visualiser les courbes, les lots et la qualité des données |
-| 04 | Installer et tester Time-RCD sur une série appropriée |
+| 02 | Comprendre l'interface vierge et le dataset Hugging Face ; installer et vérifier l'API Time-RCD sans télécharger les poids |
+| 03 | Préparer et importer un extrait scientifique IndPenSim ; inspecter son schéma et ses unités |
+| 04 | Charger explicitement les poids Time-RCD ; préparer une série conforme et lancer une première inférence contrôlée |
 | 05 | Ajouter les prévisions Granite TinyTimeMixer |
 | 06 | Explorer la reconstruction et l'analyse avec MOMENT-1 Small |
 | 07 | Introduire TabICLv2 sur un problème tabulaire étiqueté |
@@ -88,7 +92,7 @@ Le jeu de données complet est volumineux (environ 1,2 Go pour la compilation). 
 | 09 | Présenter les résultats, les limites, les faux positifs et l'export |
 | 10 | Tester les performances CPU et publier une version reproductible |
 
-La progression et les critères d'acceptation figurent dans [docs/ROADMAP.md](docs/ROADMAP.md). Pour l'émission de lundi 30 novembre 2026, suivre le [conducteur détaillé de l'interface et de l'import](docs/EMISSION_02_INTERFACE.md).
+La progression et les critères d'acceptation figurent dans [docs/ROADMAP.md](docs/ROADMAP.md). Pour l'émission du lundi 30 novembre 2026, suivre le [conducteur pédagogique](docs/EMISSION_02_INTERFACE.md), la [méthode future d'import IndPenSim](docs/DATASET_HF_PREPARATION.md) et le [tutoriel de raccordement Time-RCD](docs/INTEGRATION_TIME_RCD.md).
 
 ## Confidentialité et limites
 

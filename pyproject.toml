@@ -20,6 +20,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+# Installation distincte et volontaire : aucun poids n’est téléchargé par l’installation.
+time-rcd = ["time-rcd @ git+https://github.com/thu-sail-lab/Time-RCD.git@b031773e323bc0e6c9dcd8c9119b800ec4d70f8c"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

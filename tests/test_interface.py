@@ -1,22 +1,27 @@
-"""Smoke test de l'interface Streamlit, hors navigateur, pour l'enregistrement."""
+"""Tests de l'écran à vide : aucune donnée ni mesure fictive au démarrage."""
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
 
-def test_interface_default_demo_runs_without_exception():
-    app = Path(__file__).resolve().parents[1] / "app.py"
-    at = AppTest.from_file(str(app), default_timeout=20).run()
-    assert not at.exception
-    assert at.button
-    assert any("Analyse scientifique" in str(item.value) for item in at.markdown)
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
-def test_interface_statistical_analysis_click():
-    app = Path(__file__).resolve().parents[1] / "app.py"
-    at = AppTest.from_file(str(app), default_timeout=20).run()
+def test_initial_interface_has_no_data_or_graph():
+    at = AppTest.from_file(APP, default_timeout=20).run()
     assert not at.exception
-    at.button[0].click().run()
+    assert any("Analyse de données expérimentales" in str(m.value) for m in at.markdown)
+    assert len(at.metric) == 0
+    assert len(at.get("plotly_chart")) == 0
+    assert "labia_report" not in at.session_state
+    assert at.button[0].disabled
+    assert len(at.tabs) == 3
+
+
+def test_manual_mode_is_initially_blank():
+    at = AppTest.from_file(APP, default_timeout=20).run()
+    at.radio[0].set_value("Saisie manuelle").run()
     assert not at.exception
-    assert "labia_report" in at.session_state
-    assert at.session_state["labia_report"]["result"]["rows"] == 61
+    assert len(at.metric) == 0
+    assert len(at.get("plotly_chart")) == 0
+    assert at.button[0].disabled

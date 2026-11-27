@@ -1,7 +1,7 @@
-"""LabIA — poste d'analyse scientifique local.
+"""Interface LabIA · Emission pédagogique · état initial volontairement vide.
 
-Une seule page : (1) importer ou saisir, (2) analyser, (3) consulter.
-Version émission : diagnostic descriptif IQR, sans inférence Hugging Face.
+L'import et le diagnostic statistique existent, mais aucun fichier ni modèle
+n'est chargé automatiquement. L'intégration IA est progressive et documentée.
 """
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ import streamlit as st
 
 from labia.analysis import describe_data
 from labia.data_io import SOURCE_COLUMN, combine_files, detect_numeric_columns
-from labia.demo import make_demo
 from labia.plots import line_chart
 
 st.set_page_config(
@@ -22,148 +21,137 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Design sobre, technique et lisible. Aucune navigation artificielle.
 st.markdown("""
 <style>
-:root { --ink:#142B46; --accent:#2869DC; --line:#E4ECF4; }
-.block-container { padding:2.05rem 2.4rem 3.2rem; max-width:1540px; }
-[data-testid="stAppViewContainer"] { background:#F8FAFE; }
-[data-testid="stSidebar"] { background:#102946; border-right:0; }
+.block-container { padding:2rem 2.3rem 3rem; max-width:1420px; }
+[data-testid="stAppViewContainer"] { background:#F8FAFD; }
+[data-testid="stSidebar"] { background:#102744; border-right:0; }
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3,
 [data-testid="stSidebar"] p,
-[data-testid="stSidebar"] small,
-[data-testid="stSidebar"] span { color:#EAF3FF !important; }
-[data-testid="stSidebar"] a {color:#CEE1FF !important;}
-h1, h2, h3, [data-testid="stHeading"] { color:#142B46; letter-spacing:-0.025em; }
-[data-testid="stVerticalBlockBorderWrapper"] > div[style*="border"] {
-  border:1px solid #E1E9F3; border-radius:17px;
-  background:#FFFFFF; box-shadow:0 6px 20px rgba(13,40,78,.028);
+[data-testid="stSidebar"] span { color:#E9F2FF !important; }
+h1,h2,h3 { color:#142B46; letter-spacing:-.02em; }
+div[data-testid="stVerticalBlockBorderWrapper"] > div[style*="border"] {
+ background:white; border:1px solid #E1E9F3; border-radius:17px;
+ box-shadow:0 6px 20px rgba(13,40,78,.028);
 }
 div[data-testid="stMetric"] {
-  background:white; border:1px solid #E3ECF5; border-radius:12px;
-  padding:.65rem .85rem;
+ background:white; border:1px solid #E3ECF5; border-radius:12px; padding:.7rem;
 }
-div[data-testid="stMetric"] label { color:#60748D; }
-div[data-testid="stMetricValue"] { color:#173451; }
 div.stButton > button[kind="primary"] {
-  background:#2467D8; border-color:#2467D8; border-radius:11px;
-  font-weight:650; min-height:2.95rem;
+ background:#2368D6; border-color:#2368D6; border-radius:11px;
+ font-weight:650; min-height:2.9rem;
 }
-.labeyebrow {color:#62809B; font-size:.75rem; font-weight:700;
-  letter-spacing:.12em; text-transform:uppercase; margin-bottom:.3rem;}
-.labhead {color:#112A48; font-size:2.15rem; line-height:1.13;
-  font-weight:780; letter-spacing:-.042em; margin:.05rem 0 .45rem;}
-.labsub { color:#687E94; font-size:.96rem; line-height:1.5; margin-bottom:1.2rem;}
-.labsteps {display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:.65rem 0 1.55rem;}
-.labstep {border:1px solid #DFE8F3; background:#fff; border-radius:12px;
- padding:.67rem .9rem; display:flex; align-items:center; gap:11px;
- font-size:.84rem; color:#33506B; font-weight:650;}
-.labstep b {display:flex; width:30px; height:30px; border-radius:9px;
- align-items:center; justify-content:center; background:#EAF1FC; color:#235FD1;}
-.labstep.current {border-color:#9BBDEC; background:#F3F8FF;}
-.labtag {display:inline-flex; background:#E9F1FF; color:#2466C7;
- border:1px solid #D9E8FF; border-radius:999px; padding:.25rem .7rem;
- font-size:.73rem; font-weight:700;}
-.labfoot {font-size:.77rem; color:#7E91A3; margin-top:1rem;}
+.labeyebrow {color:#587B9D; font-size:.75rem; font-weight:720;
+ letter-spacing:.12em; text-transform:uppercase; margin-bottom:.35rem;}
+.labhead {color:#112A48; font-size:2.12rem; line-height:1.13;
+ font-weight:770; letter-spacing:-.04em; margin:.05rem 0 .4rem;}
+.labsub {color:#667F98; font-size:.97rem; line-height:1.5; margin-bottom:1.2rem;}
+.labsteps {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:.65rem 0 1.5rem;}
+.labstep {border:1px solid #DDE7F4;background:white;border-radius:12px;
+ padding:.8rem .85rem;display:flex;align-items:center;gap:11px;
+ color:#36516F;font-size:.86rem;font-weight:650;}
+.labstep b {display:flex;width:29px;height:29px;align-items:center;
+ justify-content:center;border-radius:9px;background:#EAF1FD;color:#2764CA;}
+.labstep:first-child {background:#F1F7FF;border-color:#A8C6EE;}
+.labempty {padding:2.5rem 1rem;text-align:center;border:1px dashed #CAD9E9;
+ border-radius:15px;background:#FAFCFF;color:#687F99;}
+.labempty strong {display:block;color:#26435D;font-size:1.03rem;margin:.5rem 0;}
 @media (max-width:950px) {
-  .block-container {padding:1.2rem .85rem 2rem;}
-  .labsteps {grid-template-columns:1fr; gap:6px;}
-  .labhead {font-size:1.75rem;}
+ .block-container {padding:1.1rem .7rem 2rem;}
+ .labsteps {grid-template-columns:1fr;gap:6px;}
+ .labhead {font-size:1.75rem;}
 }
 </style>
 """, unsafe_allow_html=True)
 
 
-def signature_for_frame(frame: pd.DataFrame) -> str:
-    """L'analyse est invalidée dès qu'une valeur ou source est modifiée."""
-    h = hashlib.sha256()
-    h.update(str(tuple(frame.columns)).encode())
-    h.update(pd.util.hash_pandas_object(frame, index=True).values.tobytes())
-    return h.hexdigest()
+def frame_fingerprint(frame: pd.DataFrame) -> str:
+    """L'analyse n'est valide que pour les données actuellement sélectionnées."""
+    sha = hashlib.sha256()
+    sha.update(str(tuple(frame.columns)).encode())
+    sha.update(pd.util.hash_pandas_object(frame, index=True).values.tobytes())
+    return sha.hexdigest()
+
+
+def empty_state(title: str, subtitle: str) -> None:
+    st.markdown(
+        '<div class="labempty"><div style="font-size:1.5rem">◇</div>'
+        f'<strong>{title}</strong><div>{subtitle}</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 with st.sidebar:
-    st.markdown("## LabIA")
-    st.caption("Le Comptoir de l'IA · Fil rouge scientifique")
+    st.title("LabIA")
+    st.caption("Le Comptoir de l'IA · laboratoire local")
     st.divider()
-    st.markdown("**ESPACE D'ANALYSE**")
-    st.markdown("01 — Importer les données")
-    st.markdown("02 — Lancer l'analyse")
-    st.markdown("03 — Lire les résultats")
+    st.markdown("**NOTRE PARCOURS**")
+    st.markdown("01 — Importer")
+    st.markdown("02 — Analyser")
+    st.markdown("03 — Comprendre")
     st.divider()
-    st.markdown("**À PROPOS**")
-    st.caption("Traitement sur ce poste, sans appel à un service d'inférence distant.")
-    st.caption("Modèles Hugging Face : intégration prévue au fil des émissions.")
-    st.caption("Démonstration scientifique · v0.2 (préparation émission)")
-    st.markdown("[Code et documentation GitHub](https://github.com/romuhica73/le-comptoir-ia-analyse-scientifique)")
+    st.caption("Emissions pédagogiques · développement ouvert")
+    st.caption("Aucun jeu de données ni modèle n'est chargé au démarrage.")
+    st.markdown(
+        "[Code source GitHub](https://github.com/romuhica73/le-comptoir-ia-analyse-scientifique)"
+    )
 
-st.markdown('<div class="labeyebrow">Laboratoire de données · Le Comptoir de l’IA</div>', unsafe_allow_html=True)
-st.markdown('<div class="labhead">Analyse scientifique</div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="labsub">Importez vos mesures. LabIA vous aide à les visualiser, '
-    'à vérifier leur qualité et à repérer des points à examiner.</div>',
-    unsafe_allow_html=True,
-)
+st.markdown('<div class="labeyebrow">LE COMPTOIR DE L’IA · LABORATOIRE SCIENTIFIQUE</div>',
+            unsafe_allow_html=True)
+st.markdown('<div class="labhead">Analyse de données expérimentales</div>',
+            unsafe_allow_html=True)
+st.markdown('<div class="labsub">Un espace de travail pour importer des mesures, '
+            'les analyser et explorer les résultats — à mesure que nous intégrons les modèles IA.</div>',
+            unsafe_allow_html=True)
 st.markdown(
     '<div class="labsteps">'
-    '<div class="labstep current"><b>01</b> Importer les données</div>'
+    '<div class="labstep"><b>01</b> Importer les données</div>'
     '<div class="labstep"><b>02</b> Lancer l’analyse</div>'
     '<div class="labstep"><b>03</b> Consulter les résultats</div>'
     '</div>',
     unsafe_allow_html=True,
 )
 
-source_col, result_col = st.columns([0.89, 1.65], gap="large")
+source_col, result_col = st.columns([.91, 1.65], gap="large")
 
 with source_col:
     with st.container(border=True):
         st.subheader("01  Données à analyser")
-        entry_mode = st.radio(
-            "Mode de saisie",
-            ("Exemple", "Importer CSV / Excel", "Saisie manuelle"),
-            horizontal=False,
-            label_visibility="collapsed",
-            key="labia_input_mode",
+        mode = st.radio(
+            "Mode d'entrée", ("Importer CSV / Excel", "Saisie manuelle"),
+            label_visibility="collapsed", key="mode_entree_labia",
         )
         frame: pd.DataFrame | None = None
-        if entry_mode == "Exemple":
-            st.caption("Deux lots de fermentation entièrement synthétiques, créés pour l'émission.")
-            frames = [
-                make_demo("LOT-TEST-01", with_anomaly=False),
-                make_demo("LOT-TEST-02", with_anomaly=True),
-            ]
-            frame = pd.concat(frames, ignore_index=True)
-            st.info("Jeu fictif. Il ne provient pas des mesures officielles IndPenSim.", icon="ℹ️")
-        elif entry_mode == "Importer CSV / Excel":
+        if mode == "Importer CSV / Excel":
             uploads = st.file_uploader(
-                "Déposez un ou plusieurs CSV / Excel (.xlsx)",
+                "Sélectionner un ou plusieurs fichiers",
                 type=["csv", "xlsx"], accept_multiple_files=True,
-                help="Première feuille Excel uniquement. 20 fichiers maximum.",
-                key="labia_uploaded_files",
+                help="CSV et Excel (.xlsx). Les fichiers sont traités sur votre ordinateur.",
+                key="labia_uploads",
             )
             if uploads:
                 try:
-                    frame = combine_files([(f.name, f.getvalue()) for f in uploads])
-                    st.success(f"{len(uploads)} fichier(s) chargé(s).")
+                    frame = combine_files([(file.name, file.getvalue()) for file in uploads])
+                    st.success(f"{len(uploads)} fichier(s) importé(s).")
                 except ValueError as exc:
                     st.error(str(exc))
+            else:
+                st.caption("Formats acceptés : CSV, XLSX · plusieurs fichiers possibles.")
         else:
-            st.caption("Modifiez, ajoutez ou retirez des lignes avant de lancer l'analyse.")
-            initial = pd.DataFrame({
-                "temps_h": [0, 4, 8, 12, 16, 20],
-                "temperature_C": [37.0, 36.8, 37.1, 37.0, 37.2, 37.1],
-                "biomasse_g_l": [0.2, 0.4, 0.9, 1.8, 2.9, 3.7],
+            st.caption("Saisissez vos propres mesures : aucune valeur n'est préremplie.")
+            blank = pd.DataFrame({
+                "temps_h": pd.Series(dtype="float64"),
+                "mesure_1": pd.Series(dtype="float64"),
             })
             frame = st.data_editor(
-                initial, num_rows="dynamic", hide_index=True,
-                key="labia_manual_data", width="stretch",
+                blank, num_rows="dynamic", hide_index=True,
+                key="labia_manual_empty_editor", width="stretch",
             )
 
         filtered: pd.DataFrame | None = None
         if frame is not None and not frame.empty:
-            # Un import multiple n'implique pas que les lots sont combinables.
             group_col = None
             if SOURCE_COLUMN in frame.columns and frame[SOURCE_COLUMN].nunique(dropna=True) > 1:
                 group_col = SOURCE_COLUMN
@@ -172,136 +160,100 @@ with source_col:
             elif "batch" in frame.columns and frame["batch"].nunique(dropna=True) > 1:
                 group_col = "batch"
             if group_col is not None:
-                groups = frame[group_col].dropna().astype(str).unique().tolist()
-                chosen = st.selectbox("Fichier ou lot à examiner", groups, key="labia_group_choice")
-                filtered = frame.loc[frame[group_col].astype(str) == chosen].copy()
-                st.caption("Chaque lot est analysé séparément, sans fusion artificielle de ses mesures.")
+                options = frame[group_col].dropna().astype(str).unique().tolist()
+                current = st.selectbox("Fichier ou lot", options, key="labia_group_choice")
+                filtered = frame.loc[frame[group_col].astype(str) == current].copy()
+                st.caption("Chaque groupe est étudié séparément.")
             else:
                 filtered = frame.copy()
-            st.caption(f"{len(filtered):,} mesures · {len(filtered.columns)} colonnes")
-            with st.expander("Aperçu des cinq premières lignes", expanded=False):
-                st.dataframe(filtered.head(5), hide_index=True, width="stretch")
-        else:
-            st.info("Choisissez l'exemple ou importez un fichier pour commencer.")
+            st.caption(f"{len(filtered)} ligne(s) · {len(filtered.columns)} colonne(s)")
 
     with st.container(border=True):
-        st.subheader("02  Paramètres d'analyse")
-        selected_columns: list[str] = []
+        st.subheader("02  Analyse")
         x_axis = ""
+        selected: list[str] = []
         normalize = False
-        analysis_triggered = False
-        if filtered is not None and not filtered.empty:
-            numeric = detect_numeric_columns(filtered)
-            if numeric:
-                all_columns = [str(x) for x in filtered.columns]
-                preferred = next(
-                    (name for name in all_columns
-                     if name.lower() in {"temps_h", "time", "timestamp", "date", "temps", "heure"}),
-                    all_columns[0],
-                )
-                x_axis = st.selectbox("Axe horizontal", all_columns, index=all_columns.index(preferred))
-                y_choices = [name for name in numeric if name != x_axis]
-                focus = next(
-                    (name for name in y_choices if "oxygene" in name.lower() or "oxygen" in name.lower()),
-                    y_choices[0] if y_choices else None,
-                )
-                selected_columns = st.multiselect(
-                    "Mesures à afficher", y_choices,
-                    default=[focus] if focus is not None else [], key="labia_variables",
-                    help="Les mesures utilisent leurs unités d'origine sauf si la normalisation est activée.",
-                )
-                normalize = st.toggle(
-                    "Normaliser les courbes", value=False,
-                    help="Pour comparer les tendances de variables ayant des unités différentes.",
-                )
-                analysis_triggered = st.button(
-                    "Lancer l'analyse", type="primary", use_container_width=True,
-                    disabled=not bool(numeric),
-                )
-                st.caption("Première étape : statistiques descriptives et points atypiques (IQR). L'IA arrivera ensuite.")
-            else:
-                st.warning("Aucune mesure numérique détectée. Vérifiez le format des nombres.")
-        else:
+        clicked = False
+        if filtered is None or filtered.empty:
+            st.caption("L'analyse sera disponible dès qu'un fichier ou des mesures seront ajoutés.")
             st.button("Lancer l'analyse", type="primary", use_container_width=True, disabled=True)
+        else:
+            numerics = detect_numeric_columns(filtered)
+            if not numerics:
+                st.warning("Aucune mesure numérique. Vérifiez le format des colonnes.")
+                st.button("Lancer l'analyse", type="primary", use_container_width=True, disabled=True)
+            else:
+                names = list(filtered.columns)
+                guessed = next(
+                    (v for v in names if v.lower() in {"temps_h", "time", "timestamp", "date", "temps", "heure"}),
+                    names[0],
+                )
+                x_axis = st.selectbox("Axe horizontal", names, index=names.index(guessed))
+                columns = [v for v in numerics if v != x_axis]
+                selected = st.multiselect("Mesures à afficher", columns, default=columns[:1])
+                normalize = st.toggle(
+                    "Normaliser les valeurs", value=False,
+                    help="Utile pour comparer les tendances de grandeurs aux unités différentes.",
+                )
+                clicked = st.button(
+                    "Lancer l'analyse", type="primary", use_container_width=True,
+                    disabled=not bool(columns),
+                )
+        st.caption("Version actuelle : contrôles statistiques exploratoires. "
+                   "L'intégration de Time-RCD et des autres modèles viendra progressivement.")
 
 with result_col:
-    st.subheader("03  Résultats de l'expérience")
+    st.subheader("03  Résultats")
     if filtered is None or filtered.empty:
-        st.info("Vos graphiques et résultats apparaîtront ici après le chargement des données.")
+        tab_chart, tab_table, tab_summary = st.tabs(["Graphique", "Tableau", "Synthèse"])
+        with tab_chart:
+            empty_state("Aucune donnée chargée", "Importez un fichier ou saisissez des mesures.")
+        with tab_table:
+            empty_state("Tableau vide", "Les observations importées apparaîtront ici.")
+        with tab_summary:
+            empty_state("Aucune analyse", "Lancez une analyse après l'import.")
     else:
-        token = signature_for_frame(filtered)
-        if analysis_triggered:
+        token = frame_fingerprint(filtered)
+        if clicked:
             st.session_state["labia_report"] = {
                 "token": token,
                 "result": describe_data(filtered),
             }
         cached = st.session_state.get("labia_report")
-        valid_report = cached is not None and cached["token"] == token
-        report = cached["result"] if valid_report else None
-        total_flagged = sum(row["Points signalés"] for row in report["alerts"]) if report else 0
-        m1, m2, m3, m4 = st.columns(4, gap="small")
-        m1.metric("Mesures", f"{len(filtered):,}")
-        m2.metric("Variables", len(detect_numeric_columns(filtered)))
-        m3.metric("Valeurs absentes", int(filtered.isna().sum().sum()))
-        m4.metric("Points atypiques", str(total_flagged) if report else "—")
-
-        with st.container(border=True):
-            graphic_tab, table_tab, summary_tab = st.tabs(["Graphique", "Tableau", "Synthèse"])
-            with graphic_tab:
-                if x_axis and selected_columns:
-                    st.plotly_chart(
-                        line_chart(filtered, x_axis, selected_columns,
-                                   normalize=normalize, show_outliers=valid_report),
-                        width="stretch", config={"displaylogo": False},
-                    )
-                    if valid_report:
-                        st.caption("Cercles rouges : observations signalées par la règle statistique IQR.")
-                    else:
-                        st.caption("Aperçu des mesures. Cliquez sur « Lancer l’analyse » pour identifier les points atypiques.")
-                else:
-                    st.info("Choisissez une mesure et un axe horizontal pour afficher une courbe.")
-            with table_tab:
-                st.dataframe(filtered, width="stretch", hide_index=True, height=355)
-                st.download_button(
-                    "Télécharger le tableau CSV",
-                    filtered.to_csv(index=False).encode("utf-8-sig"),
-                    file_name="labia-mesures.csv", mime="text/csv", use_container_width=True,
+        report = cached["result"] if cached and cached["token"] == token else None
+        chart, table, summary = st.tabs(["Graphique", "Tableau", "Synthèse"])
+        with chart:
+            if report is None:
+                empty_state("Prêt pour l'analyse", "Cliquez sur « Lancer l'analyse ».")
+            elif x_axis and selected:
+                st.plotly_chart(
+                    line_chart(filtered, x_axis, selected, normalize=normalize,
+                               show_outliers=True),
+                    width="stretch", config={"displaylogo": False},
                 )
-            with summary_tab:
-                if report is None:
-                    st.info("Lancez l'analyse pour obtenir les statistiques exploratoires.")
+                st.caption("Cercles rouges : observations atypiques selon le seuil IQR ; ce n'est pas une prédiction d'IA.")
+            else:
+                st.info("Sélectionnez une mesure pour visualiser le graphique.")
+        with table:
+            st.dataframe(filtered, width="stretch", hide_index=True, height=350)
+            st.download_button(
+                "Exporter CSV",
+                filtered.to_csv(index=False).encode("utf-8-sig"),
+                file_name="labia-mesures.csv", mime="text/csv",
+            )
+        with summary:
+            if report is None:
+                empty_state("Aucun résultat", "Lancez l'analyse pour obtenir les statistiques.")
+            else:
+                m1,m2,m3 = st.columns(3)
+                m1.metric("Lignes", report["rows"])
+                m2.metric("Valeurs manquantes", report["missing"])
+                m3.metric("Doublons", report["duplicates"])
+                if report["alerts"]:
+                    st.warning("Observations statistiquement atypiques à vérifier.")
+                    st.dataframe(pd.DataFrame(report["alerts"]), hide_index=True, width="stretch")
                 else:
-                    st.markdown("#### Bilan descriptif")
-                    st.markdown(
-                        f"{report['rows']} lignes, {report['columns']} colonnes, "
-                        f"{report['missing']} valeurs absentes et "
-                        f"{report['duplicates']} lignes identiques."
-                    )
-                    if report["alerts"]:
-                        st.warning(
-                            f"{total_flagged} observation(s) atypique(s) signalée(s) : "
-                            "vérification expérimentale recommandée."
-                        )
-                        st.dataframe(pd.DataFrame(report["alerts"]), hide_index=True, width="stretch")
-                        st.download_button(
-                            "Exporter les alertes CSV",
-                            pd.DataFrame(report["alerts"]).to_csv(index=False).encode("utf-8-sig"),
-                            file_name="labia-alertes.csv", mime="text/csv",
-                        )
-                    else:
-                        st.success("Aucun point atypique identifié par la règle IQR sur ce lot.")
-                    st.caption(
-                        "Méthode : seuil interquartile 1,5 × IQR. Une valeur atypique "
-                        "n'est pas nécessairement une erreur, une anomalie biologique "
-                        "ou une preuve de défaut du procédé."
-                    )
-        if valid_report:
-            st.success("Analyse statistique terminée. Les modèles Hugging Face ne sont pas encore raccordés.")
-        else:
-            st.caption("Prêt pour l'analyse statistique locale. Aucun modèle d'IA exécuté.")
+                    st.info("Aucune observation atypique identifiée par la règle IQR.")
+                st.caption("Le seuil interquartile est descriptif : il ne prouve pas une cause biologique ou technique.")
 
-st.markdown(
-    '<div class="labfoot">LabIA · Application locale de démonstration · '
-    'Aucune conclusion expérimentale ne doit reposer uniquement sur ce prototype.</div>',
-    unsafe_allow_html=True,
-)
+st.caption("LabIA · Prototype pédagogique local · Aucun modèle IA exécuté dans cette interface pour le moment.")

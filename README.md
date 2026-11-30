@@ -4,9 +4,17 @@
 
 Une application simple pour les chercheurs, ingénieurs, étudiants et techniciens : **importer des données CSV ou Excel, les analyser localement et consulter les résultats sous forme de graphiques ou de tableaux**. Les modèles d'intelligence artificielle Hugging Face seront intégrés progressivement, sans imposer à l'utilisateur de choisir un modèle.
 
-> **État actuel : préparation de l'émission 02 (interface vierge).** Au démarrage, l'application n'affiche aucun fichier, aucune mesure et aucun résultat. L'import CSV/Excel et la saisie manuelle sont disponibles. Le **premier connecteur Time-RCD** et son contrôle d'installation ont été préparés, mais **aucune inférence ni aucun téléchargement de poids n'est déclenché dans l'application**. Les trois autres modèles seront intégrés progressivement. Ce prototype n'est pas validé pour des décisions scientifiques ou industrielles.
+> **État actuel : interface UX v0.3 préparée pour l'émission 02 (écran initial vierge).** Au démarrage, l'application n'affiche aucun fichier, aucune mesure et aucun résultat. L'import CSV/Excel et la saisie manuelle sont disponibles. Le **premier connecteur Time-RCD** et son contrôle d'installation ont été préparés, mais **aucune inférence ni aucun téléchargement de poids n'est déclenché dans l'application**. Les trois autres modèles seront intégrés progressivement. Ce prototype n'est pas validé pour des décisions scientifiques ou industrielles.
 
 ## L'application que nous voulons construire
+
+### Interface réelle — version 0.3
+
+![LabIA au démarrage : interface vierge en trois étapes, aucun résultat préchargé](assets/interface-labia-v0.3.png)
+
+*Capture réelle de l'application, exécutée localement dans Chrome. Aucune mesure, aucun graphique et aucun résultat ne sont préchargés.*
+
+### Maquette initiale de référence
 
 ![Maquette de l'application LabIA : import de donnees et resultats en graphique et tableau](assets/maquette-labia.webp)
 
@@ -92,7 +100,7 @@ Le jeu de données complet est volumineux (environ 1,2 Go pour la compilation). 
 | 09 | Présenter les résultats, les limites, les faux positifs et l'export |
 | 10 | Tester les performances CPU et publier une version reproductible |
 
-La progression et les critères d'acceptation figurent dans [docs/ROADMAP.md](docs/ROADMAP.md). Pour l'émission du lundi 30 novembre 2026, suivre le [conducteur pédagogique](docs/EMISSION_02_INTERFACE.md), la [méthode future d'import IndPenSim](docs/DATASET_HF_PREPARATION.md) et le [tutoriel de raccordement Time-RCD](docs/INTEGRATION_TIME_RCD.md).
+La progression et les critères d'acceptation figurent dans [docs/ROADMAP.md](docs/ROADMAP.md). Pour l'émission du lundi 7 décembre 2026, suivre le [conducteur pédagogique](docs/EMISSION_02_INTERFACE.md), la [méthode future d'import IndPenSim](docs/DATASET_HF_PREPARATION.md), le [tutoriel de raccordement Time-RCD](docs/INTEGRATION_TIME_RCD.md) et la [recette UX](docs/UX_ACCEPTANCE.md).
 
 ## Confidentialité et limites
 

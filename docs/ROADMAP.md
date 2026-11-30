@@ -5,7 +5,7 @@ Format : **30 minutes de pédagogie et de réalisation** + **10 minutes de déco
 | Épisode | Question pédagogique | Livrable montré |
 |---|---|---|
 | 01 · Présentation | Pourquoi analyser des données scientifiques avec de petits modèles IA ? | Projet, architecture, quatre liens Hugging Face et dépôt GitHub |
-| **02 · Lundi 30/11** | Comment préparer une interface vierge, trouver le jeu IndPenSim et intégrer le code d'un premier modèle ? | Interface vide, documentation dataset, API Time-RCD importable ; **aucune inférence** |
+| **02 · Lundi 07/12** | Comment préparer une interface vierge, trouver le jeu IndPenSim et intégrer le code d'un premier modèle ? | Interface vide, documentation dataset, API Time-RCD importable ; **aucune inférence** |
 | 03 · Intégration de données | Qu'est-ce qu'un fichier Parquet ? Comment importer IndPenSim proprement en conservant la provenance des lots ? | Sous-ensemble local, schéma documenté et unités confirmées |
 | 04 · Time-RCD | Quelle différence entre code, poids et exécution ? Quels prétraitements pour une série temporelle ? | Poids Time-RCD explicitement téléchargés, première inférence CPU sur un lot de test |
 | 05 · Granite TinyTimeMixer | Comment définir un horizon de prévision, sans prétendre prédire l'imprévisible ? | Prévision distincte des observations avec incertitude/limites affichées |

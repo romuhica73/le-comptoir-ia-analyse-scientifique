@@ -1,4 +1,4 @@
-# Le Comptoir de l'IA — épisode du lundi 30 novembre 2026
+# Le Comptoir de l'IA — épisode du lundi 7 décembre 2026
 
 ## Sujet et promesse
 
